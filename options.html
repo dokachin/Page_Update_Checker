@@ -70,8 +70,11 @@
 <dialog id="dlgEdit">
   <form id="formEdit" method="dialog">
     <h2 id="editTitle">追加</h2>
-    <label>URL
+    <label>URL（チェック先）
       <input id="fUrl" type="url" required placeholder="https://example.com/news">
+    </label>
+    <label>開くURL <span class="hint">任意。空欄ならチェック先のURLを開きます（RSSを登録したときなど、サイトのURLを開きたい場合に指定）</span>
+      <input id="fOpenUrl" type="url" placeholder="https://example.com/">
     </label>
     <label>タイトル <span class="hint">空欄なら取得したページタイトルを使います</span>
       <input id="fTitle" type="text">

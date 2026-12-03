@@ -105,7 +105,7 @@ function rowFor(it) {
     renderBulk();
   });
 
-  const title = h('a', { class: 'ttl', href: it.url, text: it.title || it.url });
+  const title = h('a', { class: 'ttl', href: it.openUrl || it.url, text: it.title || it.url });
   title.addEventListener('click', (e) => {
     e.preventDefault();
     openItem(it);
@@ -173,7 +173,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // ---------------------------------------------------------------- 操作
 function openItem(it) {
-  chrome.tabs.create({ url: it.url });
+  chrome.tabs.create({ url: it.openUrl || it.url });
   if (it.unread) send({ type: 'read', ids: [it.id] });
 }
 
@@ -242,6 +242,7 @@ function openEdit(it) {
   editingId = it?.id || null;
   $('#editTitle').textContent = it ? '編集' : '追加';
   $('#fUrl').value = it?.url || '';
+  $('#fOpenUrl').value = it?.openUrl || '';
   $('#fTitle').value = it?.title || '';
   $('#fFolder').value = it?.folder || ($('#folderFilter').value && !$('#folderFilter').value.startsWith('__') ? $('#folderFilter').value : '');
   $('#fInterval').value = it ? it.interval : settings.defaultInterval;
@@ -262,6 +263,7 @@ $('#formEdit').addEventListener('submit', async (e) => {
   const interval = $('#fInterval').value.trim();
   const data = {
     url: $('#fUrl').value,
+    openUrl: $('#fOpenUrl').value,
     title: $('#fTitle').value,
     folder: $('#fFolder').value,
     interval: interval === '' ? settings.defaultInterval : Number(interval),
@@ -398,8 +400,8 @@ $('#btnExport').onclick = async () => {
     format: 'page-update-checker',
     version: 1,
     exportedAt: new Date().toISOString(),
-    items: items.map(({ url, title, folder, method, selector, ignoreSelector, filter, interval, enabled }) => ({
-      url, title, folder, method, selector, ignoreSelector, filter, interval, enabled,
+    items: items.map(({ url, openUrl, title, folder, method, selector, ignoreSelector, filter, interval, enabled }) => ({
+      url, openUrl: openUrl || '', title, folder, method, selector, ignoreSelector, filter, interval, enabled,
     })),
     settings,
   };

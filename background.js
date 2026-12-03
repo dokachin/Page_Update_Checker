@@ -376,7 +376,7 @@ chrome.notifications.onClicked.addListener(async (nid) => {
     const id = nid.slice(5);
     const it = (await getItems()).find((i) => i.id === id);
     if (it) {
-      chrome.tabs.create({ url: it.url });
+      chrome.tabs.create({ url: it.openUrl || it.url });
       await markRead([id]);
     }
   } else {
@@ -396,6 +396,12 @@ function normalizeUrl(raw) {
   return u.href;
 }
 
+// 開くURL（任意）。空欄は空文字のまま、入力があれば http / https のみ許可
+function normalizeOpenUrl(raw) {
+  const s = String(raw ?? '').trim();
+  return s ? normalizeUrl(s) : '';
+}
+
 function cleanInterval(v, fallback) {
   const n = Number(v);
   if (!Number.isFinite(n)) return fallback;
@@ -407,6 +413,7 @@ function cleanInterval(v, fallback) {
 async function addItem(data, { check = true } = {}) {
   const settings = await getSettings();
   const url = normalizeUrl(data.url);
+  const openUrl = normalizeOpenUrl(data.openUrl);
   const method = METHODS.includes(data.method) ? data.method : 'content';
   const selector = (data.selector || '').trim();
 
@@ -423,6 +430,7 @@ async function addItem(data, { check = true } = {}) {
     created = {
       id: uid(),
       url,
+      openUrl,
       title: (data.title || '').trim(),
       folder: (data.folder || '').trim(),
       method,
@@ -457,6 +465,7 @@ async function updateItem(id, patch) {
     const it = items.find((i) => i.id === id);
     if (!it) throw new Error('アイテムが見つかりません');
     if (patch.url != null) patch.url = normalizeUrl(patch.url);
+    if (patch.openUrl !== undefined) it.openUrl = normalizeOpenUrl(patch.openUrl); // 基準のリセットは不要
     if (patch.method != null && !METHODS.includes(patch.method)) throw new Error('方式が不正です');
     for (const k of ['url', 'title', 'folder', 'method', 'selector', 'ignoreSelector', 'filter', 'enabled']) {
       if (patch[k] === undefined) continue;

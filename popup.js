@@ -92,7 +92,7 @@ function renderUnread() {
     m.textContent = it.message || '';
     li.append(t, m);
     li.addEventListener('click', async () => {
-      chrome.tabs.create({ url: it.url });
+      chrome.tabs.create({ url: it.openUrl || it.url });
       await send({ type: 'read', ids: [it.id] });
       items = await getItems();
       renderUnread();
